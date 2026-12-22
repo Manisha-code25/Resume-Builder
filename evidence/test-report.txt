@@ -7,7 +7,7 @@
 
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  21:55:09
-   Duration  1.27s (import 46%, environment 29%, tests 16%, setup 5%, transform 3%)
+      Tests  8 passed (8)
+   Start at  21:56:32
+   Duration  1.37s (import 43%, environment 27%, tests 21%, setup 5%, transform 4%)
 

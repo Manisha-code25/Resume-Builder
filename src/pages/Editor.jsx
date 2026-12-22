@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, TextField } from "@mui/material";
 import { useForm } from "react-hook-form";
+import DateRangeFields, {formatRange} from "../components/DateRangeFields";
 import { validatePhone } from "../utils/validation";
 import { sections, labels } from "../data/fields";
 // Validate the current section before advancing; backward navigation remains available.
@@ -15,11 +16,14 @@ export default function Editor({ data, save }) {
     handleSubmit,
     trigger,
     getValues,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm({ defaultValues: data, mode: "onTouched" });
+  function saveDraft(values){save({...data,...values,workDates:formatRange(values.workStart,values.workEnd,values.workCurrent),educationDates:formatRange(values.educationStart,values.educationEnd,values.educationCurrent)});}
   async function move(n) {
-    if (n < step || (await trigger(sections[step][1]))) {
-      save({ ...data, ...getValues() });
+    if (n < step || (await trigger([...sections[step][1],...(step===1?["workStart","workEnd"]:step===2?["educationStart","educationEnd"]:[])]))) {
+      saveDraft(getValues());
       sessionStorage.setItem("editor-step", n);
       S(n);
     }
@@ -43,7 +47,7 @@ export default function Editor({ data, save }) {
         </aside>
         <form
           onSubmit={handleSubmit((v) => {
-            save({ ...data, ...v });
+            saveDraft(v);
             nav("/preview");
           })}
         >
@@ -79,7 +83,7 @@ export default function Editor({ data, save }) {
             </label>
           )}
           <div className="fields">
-            {sections[step][1].map((k) => (
+            {sections[step][1].filter(k=>!["workDates","educationDates"].includes(k)).map((k) => (
               <TextField
                 key={k}
                 label={labels[k]}
@@ -113,6 +117,7 @@ export default function Editor({ data, save }) {
                 helperText={errors[k]?.message}
               />
             ))}
+            {(step===1||step===2)&&<DateRangeFields prefix={step===1?"work":"education"} register={register} watch={watch} getValues={getValues} setValue={setValue} trigger={trigger} errors={errors}/>}
           </div>
           <div className="actions">
             <Button onClick={() => (step ? move(step - 1) : nav("/"))}>

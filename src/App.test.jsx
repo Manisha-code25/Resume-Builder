@@ -102,3 +102,12 @@ test('rejects an excessively long phone and blocks progression',async()=>{
  fireEvent.click(screen.getByRole('button',{name:/Next step/}));
  await waitFor(()=>expect(screen.getByLabelText('Job title')).toBeInTheDocument());
 });
+
+test('employment date range rejects reversed dates and supports current employment',async()=>{
+ page('/edit');for(const[label,value]of [['First name','Alex'],['Last name','Morgan'],['Email','alex@example.com']])fireEvent.change(screen.getByLabelText(label),{target:{value}});
+ fireEvent.click(screen.getByRole('button',{name:/Next step/}));await screen.findByLabelText('Job title');
+ fireEvent.change(screen.getByLabelText('Start month'),{target:{value:'2024-06'}});fireEvent.change(screen.getByLabelText('End month'),{target:{value:'2023-06'}});
+ fireEvent.click(screen.getByRole('button',{name:/Next step/}));expect(await screen.findByText('End month must be on or after start month')).toBeInTheDocument();
+ fireEvent.click(screen.getByLabelText('I currently work here'));fireEvent.click(screen.getByRole('button',{name:/Next step/}));await screen.findByLabelText('School / university');expect(JSON.parse(localStorage.getItem('resume-draft')).workDates).toBe('Jun 2024 – Present');
+ fireEvent.change(screen.getByLabelText('Start month'),{target:{value:'2022-08'}});fireEvent.change(screen.getByLabelText('End month'),{target:{value:'2021-08'}});fireEvent.click(screen.getByRole('button',{name:/Next step/}));expect(await screen.findByText('End month must be on or after start month')).toBeInTheDocument();
+});

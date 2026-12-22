@@ -1,0 +1,20 @@
+src/App.jsx 23ms
+src/App.test.jsx 7ms
+src/components/Resume.jsx 3ms
+src/components/SuccessDialog.jsx 2ms
+src/data/fields.js 1ms
+src/data/templates.js 1ms
+src/main.jsx 1ms
+src/pages/About.jsx 1ms
+src/pages/Editor.jsx 6ms
+src/pages/Home.jsx 2ms
+src/pages/Preview.jsx 2ms
+src/style.css 20ms
+src/test-setup.js 0ms
+src/utils/exportPdf.js 2ms
+src/utils/storage.js 1ms
+playwright.config.js 1ms
+vite.config.js 0ms
+package-lock.json 10ms (unchanged)
+package.json 0ms
+vercel.json 0ms

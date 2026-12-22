@@ -1,0 +1,93 @@
+import React from "react";
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, test, expect, vi } from "vitest";
+import { App } from "./App";
+import { Resume } from "./components/Resume";
+import { BrowserRouter } from "react-router-dom";
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  sessionStorage.clear();
+  history.replaceState({}, "", "/");
+});
+function page(path = "/") {
+  history.replaceState({}, "", path);
+  return render(
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>,
+  );
+}
+test("offers four usable templates", () => {
+  page();
+  expect(screen.getAllByRole("link", { name: /Use .* template/ })).toHaveLength(
+    4,
+  );
+});
+test("requires personal details and checks email", async () => {
+  page("/edit");
+  fireEvent.click(screen.getByRole("button", { name: /Next step/ }));
+  expect(await screen.findAllByText("This field is required")).toHaveLength(3);
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: "invalid" },
+  });
+  fireEvent.blur(screen.getByLabelText("Email"));
+  expect(await screen.findByText("Enter a valid email")).toBeInTheDocument();
+});
+test("persists draft when progressing", async () => {
+  page("/edit");
+  for (const [label, value] of [
+    ["First name", "Alex"],
+    ["Last name", "Morgan"],
+    ["Email", "alex@example.com"],
+  ])
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.click(screen.getByRole("button", { name: /Next step/ }));
+  await waitFor(() =>
+    expect(screen.getByLabelText("Job title")).toBeInTheDocument(),
+  );
+  expect(JSON.parse(localStorage.getItem("resume-draft")).firstName).toBe(
+    "Alex",
+  );
+});
+test("renders selected style, content and photo", () => {
+  render(
+    <Resume
+      template={2}
+      data={{
+        firstName: "Alex",
+        lastName: "Morgan",
+        skills: "React",
+        photo: "data:image/png;base64,a",
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole("heading", { name: "Alex Morgan" }),
+  ).toBeInTheDocument();
+  expect(screen.getByText("React")).toBeInTheDocument();
+  expect(screen.getByAltText("Profile")).toBeInTheDocument();
+  expect(document.querySelector(".t2")).toBeTruthy();
+});
+test("about page explains browser storage", () => {
+  page("/about");
+  expect(
+    screen.getByText(/Your draft stays in this browser/),
+  ).toBeInTheDocument();
+});
+
+test("success modal announces download and can be dismissed", async () => {
+  const { default: SuccessDialog } = await import("./components/SuccessDialog");
+  const close = vi.fn();
+  render(<SuccessDialog open onClose={close} />);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByText("Your resume is ready!")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Done" }));
+  expect(close).toHaveBeenCalledOnce();
+});

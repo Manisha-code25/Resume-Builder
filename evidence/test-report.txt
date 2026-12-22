@@ -1,0 +1,13 @@
+
+> resume-builder@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/sauraverma/Documents/Codex/2026-12-21/https-drive-google-com-file-d/outputs/resume-builder
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  21:47:46
+   Duration  1.26s (import 46%, environment 30%, tests 13%, setup 6%, transform 5%)
+

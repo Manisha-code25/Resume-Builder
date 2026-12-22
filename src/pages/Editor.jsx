@@ -1,9 +1,10 @@
 import React, { useState } from "react";
+import {flushSync} from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Button, TextField } from "@mui/material";
 import { useForm } from "react-hook-form";
 import DateRangeFields, {formatRange} from "../components/DateRangeFields";
-import { validatePhone } from "../utils/validation";
+import { validateField } from "../utils/validation";
 import { sections, labels } from "../data/fields";
 // Validate the current section before advancing; backward navigation remains available.
 export default function Editor({ data, save }) {
@@ -19,9 +20,11 @@ export default function Editor({ data, save }) {
     watch,
     setValue,
     formState: { errors },
-  } = useForm({ defaultValues: data, mode: "onTouched" });
+  } = useForm({ defaultValues: data, mode: "onSubmit", reValidateMode: "onSubmit" });
   function saveDraft(values){save({...data,...values,workDates:formatRange(values.workStart,values.workEnd,values.workCurrent),educationDates:formatRange(values.educationStart,values.educationEnd,values.educationCurrent)});}
   async function move(n) {
+
+    if(n>step+1)return;
     if (n < step || (await trigger([...sections[step][1],...(step===1?["workStart","workEnd"]:step===2?["educationStart","educationEnd"]:[])]))) {
       saveDraft(getValues());
       sessionStorage.setItem("editor-step", n);
@@ -37,6 +40,7 @@ export default function Editor({ data, save }) {
           {sections.map(([s], i) => (
             <button
               className={step === i ? "active" : ""}
+              disabled={i>step+1}
               onClick={() => move(i)}
               key={s}
             >
@@ -47,7 +51,9 @@ export default function Editor({ data, save }) {
         </aside>
         <form
           onSubmit={handleSubmit((v) => {
-            saveDraft(v);
+
+            if(step<3){move(step+1);return;}
+            flushSync(()=>saveDraft(v));
             nav("/preview");
           })}
         >
@@ -72,8 +78,12 @@ export default function Editor({ data, save }) {
                   }
                   const reader = new FileReader();
                   reader.onload = () => {
-                    save({ ...getValues(), photo: reader.result });
+                    const image=new Image();
+                    image.onload=()=>save({ ...data, ...getValues(), photo: reader.result });
+                    image.onerror=()=>alert("This image could not be opened. Choose another JPEG or PNG.");
+                    image.src=reader.result;
                   };
+                  reader.onerror=()=>alert("Could not read this file. Please try again.");
                   reader.readAsDataURL(file);
                 }}
               />
@@ -96,7 +106,8 @@ export default function Editor({ data, save }) {
                   ["objective", "workDescription", "skills"].includes(k) ? 3 : 1
                 }
                 {...register(k, {
-                  validate: k === "phone" ? validatePhone : undefined,
+                  validate: value=>validateField(k,value),
+                  setValueAs:value=>typeof value==="string"?value.trim():value,
                   required: [
                     "firstName",
                     "lastName",
@@ -117,18 +128,18 @@ export default function Editor({ data, save }) {
                 helperText={errors[k]?.message}
               />
             ))}
-            {(step===1||step===2)&&<DateRangeFields prefix={step===1?"work":"education"} register={register} watch={watch} getValues={getValues} setValue={setValue} trigger={trigger} errors={errors}/>}
+            {(step===1||step===2)&&<DateRangeFields key={step} prefix={step===1?"work":"education"} register={register} watch={watch} getValues={getValues} setValue={setValue} trigger={trigger} errors={errors}/>}
           </div>
           <div className="actions">
             <Button onClick={() => (step ? move(step - 1) : nav("/"))}>
               Back
             </Button>
             {step < 3 ? (
-              <Button variant="contained" onClick={() => move(step + 1)}>
+              <Button key="next" type="button" variant="contained" onClick={() => move(step + 1)}>
                 Next step →
               </Button>
             ) : (
-              <Button variant="contained" type="submit">
+              <Button key="preview" variant="contained" type="submit">
                 Preview resume →
               </Button>
             )}

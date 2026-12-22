@@ -37,7 +37,7 @@ test("requires personal details and checks email", async () => {
   fireEvent.change(screen.getByLabelText("Email"), {
     target: { value: "invalid" },
   });
-  fireEvent.blur(screen.getByLabelText("Email"));
+  fireEvent.click(screen.getByRole("button",{name:/Next step/}));
   expect(await screen.findByText("Enter a valid email")).toBeInTheDocument();
 });
 test("persists draft when progressing", async () => {
@@ -110,4 +110,8 @@ test('employment date range rejects reversed dates and supports current employme
  fireEvent.click(screen.getByRole('button',{name:/Next step/}));expect(await screen.findByText('End month must be on or after start month')).toBeInTheDocument();
  fireEvent.click(screen.getByLabelText('I currently work here'));fireEvent.click(screen.getByRole('button',{name:/Next step/}));await screen.findByLabelText('School / university');expect(JSON.parse(localStorage.getItem('resume-draft')).workDates).toBe('Jun 2024 – Present');
  fireEvent.change(screen.getByLabelText('Start month'),{target:{value:'2022-08'}});fireEvent.change(screen.getByLabelText('End month'),{target:{value:'2021-08'}});fireEvent.click(screen.getByRole('button',{name:/Next step/}));expect(await screen.findByText('End month must be on or after start month')).toBeInTheDocument();
+});
+
+test('cannot skip unvisited steps and rejects whitespace names',async()=>{
+ page('/edit');expect(screen.getByRole('button',{name:/Key skills/})).toBeDisabled();fireEvent.change(screen.getByLabelText('First name'),{target:{value:'   '}});fireEvent.click(screen.getByRole('button',{name:/Next step/}));expect((await screen.findAllByText('This field is required')).length).toBeGreaterThan(0);
 });

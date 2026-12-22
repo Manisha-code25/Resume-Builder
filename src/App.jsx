@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Editor from "./pages/Editor";
 import Preview from "./pages/Preview";
@@ -9,7 +9,7 @@ import { load } from "./utils/storage";
 export function App() {
   const [d, setD] = useState(load);
   const [template, setTemplate] = useState(
-    Number(localStorage.getItem("resume-template")) || 0,
+    Math.max(0,Math.min(3,Number(localStorage.getItem("resume-template"))||0)),
   );
   function save(v) {
     setD(v);
@@ -33,6 +33,7 @@ export function App() {
           element={
             <Home
               choose={(i) => {
+                sessionStorage.removeItem("editor-step");
                 setTemplate(i);
                 localStorage.setItem("resume-template", i);
               }}
@@ -42,9 +43,10 @@ export function App() {
         <Route path="/edit" element={<Editor data={d} save={save} />} />
         <Route
           path="/preview"
-          element={<Preview data={d} template={template} />}
+          element={d.firstName?.trim()&&d.email?.trim()&&d.skills?.trim()?<Preview data={d} template={template} />:<Navigate to="/edit" replace/>}
         />
         <Route path="/about" element={<About />} />
+        <Route path="*" element={<Navigate to="/" replace/>}/>
       </Routes>
       <footer>
         Made for your next chapter. <span>React capstone · Resume Builder</span>

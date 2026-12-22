@@ -7,9 +7,11 @@ import { exportPdf } from "../utils/exportPdf";
 export default function Preview({ data, template }) {
   const [success, setSuccess] = useState(false);
   const [name, N] = useState("My resume");
+  const invalidName=!name.trim()||name.length>100||/[<>:"/\\|?*]/.test(name);
   const [message, M] = useState("");
   const [busy, B] = useState(false);
   async function download() {
+    if(invalidName)return;
     B(true);
     try {
       await exportPdf(name);
@@ -35,13 +37,15 @@ export default function Preview({ data, template }) {
           <TextField
             fullWidth
             label="File name"
+            error={invalidName}
+            helperText={invalidName?"Enter a file name up to 100 characters without / \\ : * ? < > or |":undefined}
             value={name}
             onChange={(e) => N(e.target.value)}
           />
           <Button
             fullWidth
             variant="contained"
-            disabled={busy}
+            disabled={busy||invalidName}
             onClick={download}
           >
             {busy ? "Preparing PDF…" : "Download PDF ↓"}

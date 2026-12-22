@@ -3,3 +3,9 @@ dist/
 test-results/
 playwright-report/
 *.log
+
+# Recording and course submission documents stay local.
+PRESENTATION*.md
+SUBMISSION.md
+PROJECT_SUMMARY.md
+RUBRIC_CHECKLIST.md

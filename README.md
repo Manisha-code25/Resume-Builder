@@ -46,7 +46,7 @@ npx playwright test
 
 Application bootstrap: `src/main.jsx`; shared route state: `src/App.jsx`; route pages: `src/pages/`; reusable resume and modal: `src/components/`; template and field data: `src/data/`; storage and PDF helpers: `src/utils/`; styles: `src/style.css`; component tests: `src/App.test.jsx`; browser flow: `e2e/resume.spec.js`.
 
-`PROJECT_SUMMARY.md` contains the project report. `RUBRIC_CHECKLIST.md` maps each criterion to evidence and lists pending external deliverables.
+The architecture is documented in `ARCHITECTURE.md`.
 
 ## Deployment
 
@@ -56,6 +56,3 @@ GitHub Pages hosts the built application from the `gh-pages` branch. The Vite ba
 
 Drafts are stored on this device in localStorage. Clear browser site data to remove them. There is no server or account system. The current form captures one work experience and one education entry; multiline descriptions can contain additional details. PDF pages preserve appearance as images, so text in exported PDFs is not selectable. Extremely long content can split across page boundaries.
 
-## Course handoff
-
-See `SUBMISSION.md` for the evidence checklist and `PRESENTATION.md` for a demonstration outline. Replace example data before recording. Repository and GitHub Pages hosting are published. The recorded presentation link and course portal submission remain pending.

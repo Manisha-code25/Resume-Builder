@@ -4,6 +4,7 @@ import html2canvas from "html2canvas";
 export async function exportPdf(name) {
   await document.fonts.ready;
   const node = document.querySelector(".preview .resume");
+  await Promise.all(Array.from(node.querySelectorAll("img")).map(img=>img.decode()));
   const canvas = await html2canvas(node, {
     scale: 2,
     backgroundColor: "#ffffff",

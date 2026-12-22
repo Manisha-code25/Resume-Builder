@@ -22,3 +22,11 @@ for(const [i,template]of ['Modern','Classic','Editorial','Minimal'].entries())te
  await page.setViewportSize({width:390,height:844});await page.goto(base);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
 });
 test('empty preview and unknown routes recover',async({page})=>{await page.goto(base+'#/preview');await expect(page.getByLabel('First name',{exact:true})).toBeVisible();await page.goto(base+'#/missing');await expect(page.getByRole('link',{name:/Use Modern template/})).toBeVisible();});
+
+test('replacement photo survives steps and preview after cropping',async({page})=>{
+ await page.goto(base);await page.getByRole('link',{name:'Use Modern template'}).click();
+ async function upload(color){const data=await page.evaluate(color=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,800,600);return c.toDataURL('image/png').split(',')[1]},color);await page.getByLabel('Choose profile photo').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')});await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Use photo',exact:true}).click();}
+ await upload('red');const old=await page.getByAltText('Profile photo',{exact:true}).getAttribute('src');await upload('blue');const latest=await page.getByAltText('Profile photo',{exact:true}).getAttribute('src');expect(latest).not.toBe(old);
+ for(const[label,value]of [['First name','Alex'],['Last name','Morgan'],['Email','alex@example.com']])await page.getByLabel(label,{exact:true}).fill(value);
+ for(let i=0;i<3;i++)await page.getByRole('button',{name:/Next step/}).click();await page.getByLabel('Skills (comma separated)',{exact:true}).fill('React');await page.getByRole('button',{name:/Preview resume/}).click();await expect(page.getByAltText('Profile',{exact:true})).toHaveAttribute('src',latest);await page.reload();await expect(page.getByAltText('Profile',{exact:true})).toHaveAttribute('src',latest);const download=page.waitForEvent('download');await page.getByRole('button',{name:/Download PDF/}).click();expect((await download).suggestedFilename()).toBe('My resume.pdf');
+});

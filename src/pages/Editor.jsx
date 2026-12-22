@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import PhotoUpload from "../components/PhotoUpload";
 import {flushSync} from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Button, TextField } from "@mui/material";
@@ -59,39 +60,7 @@ export default function Editor({ data, save }) {
         >
           <p className="eyebrow">STEP {step + 1} OF 4</p>
           <h2>{sections[step][0]}</h2>
-          {step === 0 && (
-            <label className="photoUpload">
-              Profile photo (optional)
-              <input
-                type="file"
-                accept="image/png,image/jpeg"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  if (!["image/png", "image/jpeg"].includes(file.type)) {
-                    alert("Choose a PNG or JPEG image.");
-                    return;
-                  }
-                  if (file.size > 2000000) {
-                    alert("Choose an image smaller than 2 MB.");
-                    return;
-                  }
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    const image=new Image();
-                    image.onload=()=>save({ ...data, ...getValues(), photo: reader.result });
-                    image.onerror=()=>alert("This image could not be opened. Choose another JPEG or PNG.");
-                    image.src=reader.result;
-                  };
-                  reader.onerror=()=>alert("Could not read this file. Please try again.");
-                  reader.readAsDataURL(file);
-                }}
-              />
-              {data.photo && (
-                <img src={data.photo} alt="Profile photo" width="70" />
-              )}
-            </label>
-          )}
+          {step===0&&<PhotoUpload photo={data.photo} onSave={photo=>{setValue('photo',photo);save({...data,...getValues(),photo});}}/>}
           <div className="fields">
             {sections[step][1].filter(k=>!["workDates","educationDates"].includes(k)).map((k) => (
               <TextField

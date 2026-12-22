@@ -91,3 +91,14 @@ test("success modal announces download and can be dismissed", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Done" }));
   expect(close).toHaveBeenCalledOnce();
 });
+
+test('rejects an excessively long phone and blocks progression',async()=>{
+ page('/edit');
+ for(const[label,value]of [['First name','Alex'],['Last name','Morgan'],['Email','alex@example.com'],['Phone','123456789012345678901234567890']])fireEvent.change(screen.getByLabelText(label),{target:{value}});
+ fireEvent.click(screen.getByRole('button',{name:/Next step/}));
+ expect(await screen.findByText(/Enter a phone number with 7–15 digits/)).toBeInTheDocument();
+ expect(screen.queryByLabelText('Job title')).not.toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText('Phone'),{target:{value:'+91 98765 43210'}});
+ fireEvent.click(screen.getByRole('button',{name:/Next step/}));
+ await waitFor(()=>expect(screen.getByLabelText('Job title')).toBeInTheDocument());
+});

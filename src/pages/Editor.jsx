@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, TextField } from "@mui/material";
 import { useForm } from "react-hook-form";
+import { validatePhone } from "../utils/validation";
 import { sections, labels } from "../data/fields";
 // Validate the current section before advancing; backward navigation remains available.
 export default function Editor({ data, save }) {
@@ -82,6 +83,7 @@ export default function Editor({ data, save }) {
               <TextField
                 key={k}
                 label={labels[k]}
+                type={k === "phone" ? "tel" : "text"}
                 fullWidth
                 multiline={["objective", "workDescription", "skills"].includes(
                   k,
@@ -90,6 +92,7 @@ export default function Editor({ data, save }) {
                   ["objective", "workDescription", "skills"].includes(k) ? 3 : 1
                 }
                 {...register(k, {
+                  validate: k === "phone" ? validatePhone : undefined,
                   required: [
                     "firstName",
                     "lastName",

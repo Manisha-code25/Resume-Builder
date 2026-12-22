@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Editor from "./pages/Editor";
 import Preview from "./pages/Preview";
 import About from "./pages/About";
+import { demoDraft } from "./data/templates";
 import { load } from "./utils/storage";
 // Shared draft state stays above the route pages.
 export function App() {
@@ -32,6 +33,7 @@ export function App() {
           path="/"
           element={
             <Home
+              loadDemo={()=>{if(Object.keys(d).length&&!window.confirm('Replace your saved draft with a fictional sample resume?'))return false;save({...demoDraft});setTemplate(2);localStorage.setItem('resume-template','2');sessionStorage.removeItem('editor-step');return true;}}
               choose={(i) => {
                 sessionStorage.removeItem("editor-step");
                 setTemplate(i);

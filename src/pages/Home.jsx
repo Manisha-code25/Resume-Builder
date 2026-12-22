@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { templates, sample } from "../data/templates";
 import { Resume } from "../components/Resume";
-export default function Home({ choose }) {
+export default function Home({ choose, loadDemo }) {
   return (
     <main>
       <p className="eyebrow">A NEW CHAPTER STARTS HERE</p>
@@ -14,6 +14,8 @@ export default function Home({ choose }) {
         Build a resume that feels like you. Four considered templates,
         <br />a simple editor, and a PDF ready for your next opportunity.
       </p>
+      <p><Link className="demoButton" to="/edit" onClick={e=>{if(!loadDemo())e.preventDefault();}}>Try a sample resume →</Link></p>
+      <p className="eyebrow">FICTIONAL SAMPLE · REPLACES YOUR DRAFT AFTER CONFIRMATION</p>
       <div className="sectionTitle">
         <h2>Find your starting point</h2>
         <span>01 — 04 / THE COLLECTION</span>

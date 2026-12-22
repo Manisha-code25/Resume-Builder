@@ -39,4 +39,8 @@ One work experience and one education record are supported; descriptions accept 
 
 ## Deliverables and submission status
 
-Included: source code, dependency lockfile, tests, production build, README, hosting rewrite configuration, screenshots, sample PDF, presentation outline and rubric checklist. Public repository URL, deployed application URL and recorded video URL must be added after publication/recording. They have not been fabricated or submitted on the learner’s behalf.
+Included: source code, dependency lockfile, tests, production build, README, hosting rewrite configuration, screenshots, sample PDF, presentation outline and rubric checklist. Repository: https://github.com/Manisha-code25/Resume-Builder
+
+Deployment: https://manisha-code25.github.io/Resume-Builder/
+
+The recorded video URL remains pending. Nothing has been submitted to AlmaBetter.

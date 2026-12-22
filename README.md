@@ -1,5 +1,8 @@
 # Folio — Resume Builder
 
+[Live application](https://manisha-code25.github.io/Resume-Builder/) · [Source repository](https://github.com/Manisha-code25/Resume-Builder)
+
+
 A responsive React capstone application with four template designs, guided details entry, browser draft storage, profile photo upload, preview and styled PDF download.
 
 ## Requirements and setup
@@ -47,7 +50,7 @@ Application bootstrap: `src/main.jsx`; shared route state: `src/App.jsx`; route 
 
 ## Deployment
 
-Import this folder into Netlify or Vercel, use `npm run build`, and publish `dist`. Included rewrite configurations support direct visits to React routes. Do not open `dist/index.html` directly using a file URL; serve it with `npm run preview`.
+GitHub Pages hosts the built application from the `gh-pages` branch. The Vite base is `/Resume-Builder/`, and React Router uses hash routes so direct refreshes work on static hosting. See `DEPLOYMENT.md` for links and publication details. Run `npm run build` and publish the contents of `dist` to `gh-pages` after application changes.
 
 ## Privacy and limitations
 
@@ -55,4 +58,4 @@ Drafts are stored on this device in localStorage. Clear browser site data to rem
 
 ## Course handoff
 
-See `SUBMISSION.md` for the evidence checklist and `PRESENTATION.md` for a demonstration outline. Replace example data before recording. Repository publication, hosting, presentation recording and course portal submission must be completed with your own account links.
+See `SUBMISSION.md` for the evidence checklist and `PRESENTATION.md` for a demonstration outline. Replace example data before recording. Repository and GitHub Pages hosting are published. The recorded presentation link and course portal submission remain pending.
